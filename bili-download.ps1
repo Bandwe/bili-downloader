@@ -103,20 +103,37 @@ foreach ($candidate in $cookieCandidates) {
 }
 
 if (-not $cookiePath) {
-    Write-Host @"
+    # 尝试用 get-cookies.py 自动提取
+    $getCookiesScript = Join-Path $PSScriptRoot "get-cookies.py"
+    $autoCookiePath   = Join-Path $PSScriptRoot "cookies.txt"
+    $python = Get-Command python -ErrorAction SilentlyContinue
 
-  未找到 Cookie 文件！B 站会对无 Cookie 请求返回 HTTP 412 错误。
+    if ($python -and (Test-Path $getCookiesScript)) {
+        Write-Warn "未找到 Cookie 文件，尝试自动从浏览器提取..."
+        python $getCookiesScript -o $autoCookiePath
+        if ($LASTEXITCODE -eq 0 -and (Test-Path $autoCookiePath)) {
+            $cookiePath = $autoCookiePath
+            Write-OK "自动提取成功：$cookiePath"
+        }
+    }
 
-  导出步骤：
+    if (-not $cookiePath) {
+        Write-Host @"
+
+  未找到 Cookie 文件！请选择以下任一方式获取：
+
+  方式一（推荐）：运行自动提取脚本
+    python get-cookies.py
+    .\bili-download.ps1 "$Url" -Cookies ".\cookies.txt"
+
+  方式二：浏览器扩展手动导出
     1. Chrome/Edge 安装扩展 "Get cookies.txt LOCALLY"
-       https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc
-    2. 登录 B 站，在任意视频页面点击扩展图标
-    3. 点击 Export，将文件保存为 cookies.txt
-    4. 重新运行：
-       .\bili-download.ps1 "$Url" -Cookies "你的cookies.txt路径"
+    2. 登录 B 站，在视频页面点击扩展 → Export
+    3. .\bili-download.ps1 "$Url" -Cookies "你的cookies.txt路径"
 
 "@ -ForegroundColor Yellow
-    exit 1
+        exit 1
+    }
 }
 
 # ── 3. 准备输出目录 ───────────────────────────────────────────────────────────
