@@ -1,7 +1,10 @@
 # ── Cookie 文件（含登录凭据，绝对不要提交）──────────────────────────────────
 cookies.txt
 *.cookies.txt
+*_cookies.txt
+youtube-cookies.txt
 www.bilibili.com_cookies.txt
+www.youtube.com_cookies.txt
 
 # ── 下载的视频文件 ────────────────────────────────────────────────────────────
 *.mp4
