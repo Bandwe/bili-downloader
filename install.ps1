@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     bili-downloader 依赖一键安装脚本
@@ -16,7 +16,7 @@ Write-Host "bili-downloader 依赖安装" -ForegroundColor Cyan
 Write-Host "─────────────────────────────" -ForegroundColor DarkGray
 
 # ── yt-dlp ────────────────────────────────────────────────────────────────────
-Write-Host "`n[1/2] yt-dlp" -ForegroundColor Cyan
+Write-Host "`n[1/3] yt-dlp" -ForegroundColor Cyan
 if (Test-Command "yt-dlp") {
     $v = yt-dlp --version 2>&1
     Write-Host "  已安装：$v" -ForegroundColor Green
@@ -39,7 +39,7 @@ if (Test-Command "yt-dlp") {
 }
 
 # ── ffmpeg ────────────────────────────────────────────────────────────────────
-Write-Host "`n[2/2] ffmpeg" -ForegroundColor Cyan
+Write-Host "`n[2/3] ffmpeg" -ForegroundColor Cyan
 if (Test-Command "ffmpeg") {
     Write-Host "  已安装" -ForegroundColor Green
 } else {
@@ -56,6 +56,18 @@ if (Test-Command "ffmpeg") {
     }
 }
 
+# ── Node.js（YouTube 推荐）────────────────────────────────────────────────────
+# YouTube 需要执行 JS 解决 n-challenge，缺少 JS 运行时可能导致格式缺失或下载失败。
+# B 站下载不需要此项。
+Write-Host "`n[3/3] Node.js（YouTube 推荐）" -ForegroundColor Cyan
+if ((Test-Command "node") -or (Test-Command "deno") -or (Test-Command "bun")) {
+    Write-Host "  已检测到 JS 运行时" -ForegroundColor Green
+} else {
+    Write-Host "  未安装（仅 YouTube 需要）" -ForegroundColor Yellow
+    Write-Host "  如需下载 YouTube，请安装：winget install OpenJS.NodeJS" -ForegroundColor Yellow
+}
+
 Write-Host "`n─────────────────────────────" -ForegroundColor DarkGray
 Write-Host "完成！运行示例：" -ForegroundColor Green
-Write-Host '  .\bili-download.ps1 "https://www.bilibili.com/video/BVxxxxxxxx"' -ForegroundColor White
+Write-Host '  B 站   : .\bili-download.ps1 "https://www.bilibili.com/video/BVxxxxxxxx"' -ForegroundColor White
+Write-Host '  YouTube: .\youtube-download.ps1 "https://www.youtube.com/watch?v=xxxxxxxxxxx"' -ForegroundColor White
